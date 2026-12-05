@@ -80,9 +80,29 @@ extension Scenario {
     await runUntilQuiet()
   }
 
-  /// A swipe up or down on the trackpad, far enough to count.
+  /// A swipe up or down on the trackpad, the whole of `gestures.overview-distance`.
   func swipe(_ direction: VerticalSwipe) async {
-    pointer.swipe(.vertical(direction))
+    let distance = harness.manager.config.gestures.overviewDistance
+    await swipe(direction, travel: direction == .upward ? distance : -distance)
+  }
+
+  /// A swipe up or down that travels `travel` trackpad heights (negative is down) and lifts at
+  /// `velocity` trackpad heights a second.
+  func swipe(_ direction: VerticalSwipe, travel: Double, velocity: Double = 0) async {
+    await beginSwipe(direction)
+    pointer.swipe(.verticalMoved(travel: travel / 2))
+    pointer.swipe(.verticalMoved(travel: travel))
+    await endSwipe(velocity: velocity)
+  }
+
+  /// The fingers start a swipe up or down, and stay down.
+  func beginSwipe(_ direction: VerticalSwipe) async {
+    pointer.swipe(.verticalBegan(direction))
+    await runUntilQuiet()
+  }
+
+  func endSwipe(velocity: Double = 0) async {
+    pointer.swipe(.verticalEnded(velocity: velocity))
     await runUntilQuiet()
   }
 

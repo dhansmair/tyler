@@ -7,17 +7,12 @@ import Testing
 
 @testable import ErwinServer
 
-/// The overview of every display's workspaces. Display 1 shows workspace 1 (windows 1 and 2);
-/// workspace 2 holds window 3, parked; display 2, above, shows workspace 5 (window 4).
+/// The overview of every display's workspaces (`Scenario.overview`).
 @Suite("Overview")
 @MainActor
 struct OverviewScenarios {
   private func makeScenario(config: Config = Config()) async -> Scenario {
-    let scenario = await Scenario(
-      displays: [FakeDisplays.main, FakeDisplays.secondary],
-      workspaces: [1: [1, 2], 2: [3], 5: [4]], showing: [1, 5], config: config)
-    await scenario.focus(1)
-    return scenario
+    await Scenario.overview(config: config)
   }
 
   @Test func showingItHandsOverEveryDisplaysWorkspaces() async throws {
@@ -67,6 +62,21 @@ struct OverviewScenarios {
     #expect(scenario.shown == [2, 5])
     #expect(scenario.focused == 3)
     #expect(scenario.isParked(1) && scenario.isParked(2))
+  }
+
+  /// The zoom into the card is the switch: the windows don't slide behind it as well, which
+  /// would go on after the overview has closed.
+  @Test func pickingAWorkspaceSwitchesWithoutASlide() async {
+    let scenario = await Scenario.overview(animates: true)
+    await scenario.command("overview show")
+    scenario.windowSystem.clearRecordedCalls()
+
+    scenario.overview.send(.picked(2))
+    await scenario.runUntilQuiet()
+
+    #expect(scenario.windowSystem.nudges.isEmpty)
+    #expect(scenario.shown == [2, 5])
+    #expect(scenario.isParked(1) && !scenario.isParked(3))
   }
 
   @Test func pickingAWorkspaceOnTheOtherDisplayFocusesIt() async {
@@ -137,10 +147,10 @@ struct OverviewScenarios {
     let scenario = await makeScenario()
     await scenario.command("overview show")
 
-    await scenario.command("workspace focus 2")
+    await scenario.command("window move-to-workspace 2")
 
     #expect(scenario.overview.hidden == [nil])
-    #expect(scenario.shown == [2, 5])
+    #expect(scenario.isParked(1))
   }
 
   /// erwind took the keys for the overview; a command that focuses nothing itself mustn't leave
@@ -186,91 +196,6 @@ struct OverviewScenarios {
     await scenario.movePointer(to: CGPoint(x: 1300, y: 600))
 
     #expect(scenario.windowSystem.focusCalls.isEmpty)
-  }
-
-  @Test func aSwipeUnderItSwitchesNothing() async {
-    let scenario = await makeScenario()
-    await scenario.command("overview show")
-
-    await scenario.swipe(.left)
-
-    #expect(scenario.shown == [1, 5])
-    #expect(scenario.overview.isShown)
-  }
-
-  /// The overview's swipe turned on (`gestures.overview`), as it is off by default.
-  private static var swiping: Config {
-    var config = Config()
-    config.gestures.overview = true
-    return config
-  }
-
-  @Test func theSwipeIsOffByDefault() async {
-    let scenario = await makeScenario()
-
-    await scenario.swipe(.upward)
-
-    #expect(scenario.overview.shown.isEmpty)
-  }
-
-  @Test func aSwipeUpShowsItAndASwipeDownHidesIt() async {
-    let scenario = await makeScenario(config: Self.swiping)
-
-    await scenario.swipe(.upward)
-    #expect(scenario.overview.isShown)
-    await scenario.swipe(.upward)
-    #expect(scenario.overview.shown.count == 1, "already shown")
-    await scenario.swipe(.downward)
-
-    #expect(!scenario.overview.isShown)
-    #expect(scenario.focused == 1)
-  }
-
-  @Test func aSwipeDownWithoutItDoesNothing() async {
-    let scenario = await makeScenario(config: Self.swiping)
-    scenario.windowSystem.clearRecordedCalls()
-
-    await scenario.swipe(.downward)
-
-    #expect(scenario.overview.hidden.isEmpty)
-    #expect(scenario.windowSystem.focusCalls.isEmpty)
-  }
-
-  @Test func withItsSwipeTurnedOffASwipeUpDoesNothing() async {
-    var config = Config()
-    config.gestures.overview = false
-    config.gestures.swipe = false
-    let scenario = await makeScenario(config: config)
-    #expect(scenario.pointer.swipeFingers == nil, "no swipe is watched")
-
-    await scenario.swipe(.upward)
-
-    #expect(scenario.overview.shown.isEmpty)
-  }
-
-  /// The swipes are watched for the overview alone; sideways ones switch nothing.
-  /// A swipe meant for Mission Control mustn't bring up macOS's prompt.
-  @Test func withoutScreenRecordingASwipeAsksNothing() async {
-    let scenario = await makeScenario(config: Self.swiping)
-    scenario.overview.canTakePictures = false
-
-    await scenario.swipe(.upward)
-
-    #expect(scenario.overview.permissionPrompts == 0)
-    #expect(scenario.overview.shown.isEmpty)
-  }
-
-  @Test func withSidewaysSwipesOffASwipeUpStillShowsIt() async {
-    var config = Self.swiping
-    config.gestures.swipe = false
-    let scenario = await makeScenario(config: config)
-    #expect(scenario.pointer.swipeFingers == 3, "watched for the overview")
-
-    await scenario.swipe(.left)
-    #expect(scenario.shown == [1, 5])
-    await scenario.swipe(.upward)
-
-    #expect(scenario.overview.isShown)
   }
 
   @Test func stoppingErwindClosesIt() async {

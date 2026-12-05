@@ -9,6 +9,21 @@ import ErwinCore
 /// `focusCurrentWorkspace` read the model when they run, after the whole decision, so they stand
 /// for its final state.
 enum Effect: Equatable {
+  /// What the overview does while it follows a swipe or is shown.
+  enum OverviewStep: Equatable {
+    /// A swipe up began: the overview gets ready to follow it.
+    case prepare(OverviewScene)
+    /// It follows the fingers.
+    case track(Double)
+    /// The fingers lifted: it settles shown, or closed into the current workspaces.
+    case settle(OverviewMotion)
+    /// The current workspaces changed while it is shown.
+    case refresh(OverviewScene)
+    /// The highlight of display `on`'s current workspace follows a sideways swipe: at `position`
+    /// along its row, in cards.
+    case highlight(Double, on: DisplayKey)
+  }
+
   /// A slide jumps to its end, a swipe's windows go back where they started.
   case endSlideOrSwipe
   /// The drag is forgotten; what its preview moved is put back by the placements before this.
@@ -56,4 +71,5 @@ enum Effect: Equatable {
   case showOverview(OverviewScene)
   /// Closes the overview into workspace `into`'s card, or back out to the current workspaces.
   case hideOverview(into: Int?)
+  case followOverview(OverviewStep)
 }

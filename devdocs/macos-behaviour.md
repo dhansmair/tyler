@@ -454,6 +454,14 @@ server (a process without one stops in `CGS_REQUIRE_INIT`; one that has touched 
   on a 1× display filled a quarter of it; `SCContentFilter.pointPixelScale` gives the right one.
 - **The wallpaper** is captured as the display filtered to the windows below layer 0 (the desktop
   and its icons).
+- **A translucent window's picture comes out opaque.** Measured 2026-12-05 on macOS 27.2 with a
+  terminal set to 0.95 background opacity and a background blur: each of its windows captured
+  with alpha 1 everywhere, its background solid, nothing of what lies behind it. Setting
+  `SCStreamConfiguration.backgroundColor` to clear, `shouldBeOpaque` to false, or a BGRA sRGB
+  pixel format changed nothing. A window's picture keeps alpha where it has none at all (the
+  transparent strips of a hidden tab bar captured with alpha 0), so the opaque background is
+  what the window gives the capture, not the capture flattening it. Whether a translucent
+  window without the background blur keeps its alpha wasn't measured.
 
 ## Raising without focusing
 

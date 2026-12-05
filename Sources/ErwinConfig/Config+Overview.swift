@@ -6,7 +6,6 @@ extension Config {
     static let shrinkRange = 0.5...1.0
     static let spreadRange = 1.0...1.5
     static let blurRange = 0.0...30.0
-    static let dimRange = 0.0...1.0
 
     /// The share of its size each window keeps in a card.
     package var shrink: Double
@@ -14,18 +13,15 @@ extension Config {
     package var spread: Double
     /// The blur on the wallpaper behind the cards, in points; 0 leaves it sharp.
     package var blur: Double
-    /// How much darker the wallpaper behind the cards is.
-    package var dim: Double
 
     /// The defaults are the style's, so the two can't drift apart.
     package init(
       shrink: Double = OverviewStyle().shrink, spread: Double = OverviewStyle().spread,
-      blur: Double = OverviewStyle().blur, dim: Double = OverviewStyle().dim
+      blur: Double = OverviewStyle().blur
     ) {
       self.shrink = shrink
       self.spread = spread
       self.blur = blur
-      self.dim = dim
     }
   }
 }
@@ -52,11 +48,6 @@ extension Config.Overview {
       read: { overview, value, name throws(ConfigError) in
         overview.blur = try Section.number(value, name, in: blurRange, unit: "points")
       }, write: { .float($0.blur) }),
-    Setting(
-      "dim",
-      read: { overview, value, name throws(ConfigError) in
-        overview.dim = try Section.number(value, name, in: dimRange)
-      }, write: { .float($0.dim) }),
   ]
 }
 
@@ -64,6 +55,6 @@ extension OverviewStyle {
   package init(_ config: Config) {
     self.init(
       shrink: config.overview.shrink, spread: config.overview.spread, blur: config.overview.blur,
-      dim: config.overview.dim, duration: .milliseconds(config.animations.overview))
+      duration: .milliseconds(config.animations.overview))
   }
 }

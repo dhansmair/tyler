@@ -90,18 +90,25 @@ struct SwipeRecognizerTests {
     #expect(offsets.last ?? 0 < -0.02, "it still follows the fingers")
   }
 
-  /// One swipe up per contact: moving on, even sideways, adds nothing until the fingers lift.
-  @Test func aVerticalContactIsOneSwipeUpUntilTheFingersLift() {
+  @Test func aSwipeUpBeginsFollowsTheFingersAndEndsWhenTheyLift() throws {
     let updates = run([
       frame(0, fingers: 3, x: 0.5, y: 0.2),
-      frame(0.01, fingers: 3, x: 0.5, y: 0.3),
-      frame(0.02, fingers: 3, x: 0.5, y: 0.5),
-      frame(0.03, fingers: 3, x: 0.2, y: 0.5),  // sideways afterwards: still nothing
-      frame(0.04, fingers: 2, x: 0.2),
-      frame(0.05, fingers: 3, x: 0.2),
-      frame(0.06, fingers: 3, x: 0.3),
+      frame(0.01, fingers: 3, x: 0.5, y: 0.25),
+      frame(0.02, fingers: 3, x: 0.5, y: 0.3),
+      frame(0.03, fingers: 3, x: 0.5, y: 0.4),
+      frame(0.04, fingers: 2, x: 0.5, y: 0.4),
     ])
-    #expect(updates == [.vertical(.upward), .began])  // the second contact is a sideways swipe
+    #expect(updates.first == .verticalBegan(.upward))
+    let travels = updates.compactMap { update -> Double? in
+      if case .verticalMoved(let travel) = update { travel } else { nil }
+    }
+    #expect(travels.count == 2)
+    #expect(zip(travels, travels.dropFirst()).allSatisfy { $1 > $0 }, "it follows the fingers up")
+    guard case .verticalEnded(let velocity) = try #require(updates.last) else {
+      Issue.record("it ends when the fingers lift: \(updates)")
+      return
+    }
+    #expect(velocity > 0)
   }
 
   @Test func fingersMovingDownAreASwipeDown() {
@@ -110,11 +117,31 @@ struct SwipeRecognizerTests {
       frame(0.01, fingers: 3, x: 0.5, y: 0.55),
       frame(0.02, fingers: 3, x: 0.5, y: 0.45),
     ])
-    #expect(updates == [.vertical(.downward)])
+    #expect(updates.first == .verticalBegan(.downward))
+    guard case .verticalMoved(let travel) = updates.last else {
+      Issue.record("it follows the fingers: \(updates)")
+      return
+    }
+    #expect(travel < 0)
   }
 
-  /// It began with a little drift up, enough to count as vertical, then went sideways.
-  @Test func aSidewaysSwipeThatBeganWithADriftUpIsNoSwipeUp() {
+  /// It turned sideways: it ends with no velocity, and nothing more comes until the fingers lift;
+  /// the next contact is a swipe of its own.
+  @Test func aSwipeUpThatTurnsSidewaysEndsWhereItIs() {
+    let updates = run([
+      frame(0, fingers: 3, x: 0.5, y: 0.2),
+      frame(0.01, fingers: 3, x: 0.5, y: 0.3),
+      frame(0.02, fingers: 3, x: 0.8, y: 0.3),
+      frame(0.03, fingers: 3, x: 0.9, y: 0.3),
+      frame(0.04, fingers: 2, x: 0.9),
+      frame(0.05, fingers: 3, x: 0.9),
+      frame(0.06, fingers: 3, x: 0.8),
+    ])
+    #expect(updates == [.verticalBegan(.upward), .verticalEnded(velocity: 0), .began])
+  }
+
+  /// It began with a little drift up, not clearly up, then went sideways: a sideways swipe.
+  @Test func aSidewaysSwipeThatBeganWithADriftUpIsSideways() {
     let updates = run([
       frame(0, fingers: 3, x: 0.5, y: 0.5),
       frame(0.01, fingers: 3, x: 0.51, y: 0.516),
@@ -122,15 +149,28 @@ struct SwipeRecognizerTests {
       frame(0.03, fingers: 3, x: 0.8, y: 0.58),
       frame(0.04, fingers: 2, x: 0.8, y: 0.58),
     ])
-    #expect(updates.isEmpty)
+    #expect(updates.first == .began)
+    #expect(!updates.contains(.verticalBegan(.upward)))
   }
 
-  @Test func aShortMoveUpIsNoSwipe() {
+  /// Steeply up but not twice as far up as sideways: once the fingers have gone clearly far,
+  /// the way they went most decides.
+  @Test func aSteepDiagonalSwipeUpIsASwipeUp() {
     let updates = run([
       frame(0, fingers: 3, x: 0.5, y: 0.5),
-      frame(0.01, fingers: 3, x: 0.5, y: 0.53),
-      frame(0.02, fingers: 3, x: 0.5, y: 0.56),
-      frame(0.03, fingers: 2, x: 0.5, y: 0.56),
+      frame(0.01, fingers: 3, x: 0.52, y: 0.528),
+      frame(0.02, fingers: 3, x: 0.55, y: 0.57),
+      frame(0.03, fingers: 3, x: 0.6, y: 0.64),
+      frame(0.04, fingers: 2, x: 0.6, y: 0.64),
+    ])
+    #expect(updates.first == .verticalBegan(.upward))
+  }
+
+  @Test func fingersThatHardlyMoveAreNoSwipe() {
+    let updates = run([
+      frame(0, fingers: 3, x: 0.5, y: 0.5),
+      frame(0.01, fingers: 3, x: 0.505, y: 0.51),
+      frame(0.02, fingers: 2, x: 0.505, y: 0.51),
     ])
     #expect(updates.isEmpty)
   }

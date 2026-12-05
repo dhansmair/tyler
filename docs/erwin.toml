@@ -50,6 +50,7 @@ swipe = true           # a sideways trackpad swipe moves between workspaces
 fingers = 3            # fingers for that swipe, 3 or 4
 swipe-distance = 0.3   # trackpad widths to swipe a whole workspace across, 0.1 to 1.0
 overview = false       # a swipe up with those fingers shows the overview, down hides it; first give Mission Control four fingers
+overview-distance = 0.25   # trackpad heights to swipe the overview open or closed, 0.1 to 1.0
 
 [animations]
 swap = 250           # milliseconds `erwin window swap` takes to move the windows; 0 is instant
@@ -61,8 +62,7 @@ overview = 300       # milliseconds `erwin overview` takes to open and close; 0 
 [overview]
 shrink = 0.85   # the share of its size each window keeps in the overview, 0.5 to 1.0
 spread = 1.1    # how far windows move apart in the overview, 1.0 (not at all) to 1.5
-blur = 3.0      # points of blur on the wallpaper behind the overview, 0 to 30
-dim = 0.06      # how much darker the wallpaper behind the overview is, 0 to 1
+blur = 2.0      # points of blur on the wallpaper behind the overview, 0 to 30
 
 [indicators.text]
 enabled = true   # the workspace numbers in the menu bar, like 1 [2] 3 4

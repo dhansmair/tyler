@@ -52,4 +52,15 @@ struct CGRectGeometryTests {
     #expect(!rect.hasOtherSize(than: CGRect(x: 500, y: 500, width: 101, height: 100)))
     #expect(rect.hasOtherSize(than: CGRect(x: 10, y: 10, width: 102, height: 100)))
   }
+
+  @Test(arguments: [
+    (CGFloat(0), CGRect(x: 0, y: 10, width: 100, height: 50)),
+    (CGFloat(1), CGRect(x: 40, y: 30, width: 200, height: 70)),
+    (CGFloat(0.25), CGRect(x: 10, y: 15, width: 125, height: 55)),
+  ])
+  func interpolatesAShareOfTheWay(_ share: CGFloat, _ expected: CGRect) {
+    let from = CGRect(x: 0, y: 10, width: 100, height: 50)
+    let other = CGRect(x: 40, y: 30, width: 200, height: 70)
+    #expect(from.interpolated(to: other, by: share) == expected)
+  }
 }

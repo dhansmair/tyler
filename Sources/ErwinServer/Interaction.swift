@@ -1,15 +1,18 @@
 import ErwinCore
 
 /// What is moving the windows besides tiling (a slide, a trackpad swipe or a mouse drag), or the
-/// overview covering them. At most one runs at a time, and the enum makes any other state
-/// impossible to write: a command or a slide ends a drag, a swipe ends a slide, a swipe never
-/// starts during a drag or the overview, and a command closes the overview.
+/// overview covering them or being swiped open or closed over them. At most one runs at a time,
+/// and the enum makes any other state impossible to write: a command or a slide ends a drag, a
+/// swipe ends a slide, a swipe never starts during a drag or the overview, and a command closes
+/// the overview, or ends its swipe closing it.
 enum Interaction {
   case idle
   case sliding(Slide)
   case swiping(Swipe)
   case dragging(Drag)
-  case showingOverview
+  /// With the sideways swipe moving the current workspace's highlight, while one runs.
+  case showingOverview(OverviewRowSwipe?)
+  case swipingOverview(OverviewSwipe)
 
   /// The kind, for `erwin debug at`.
   var name: String {
@@ -19,6 +22,7 @@ enum Interaction {
     case .swiping: "swiping"
     case .dragging: "dragging"
     case .showingOverview: "overview"
+    case .swipingOverview: "overview swipe"
     }
   }
 
@@ -31,7 +35,7 @@ enum Interaction {
   var allowsDrag: Bool {
     switch self {
     case .idle, .dragging: true
-    case .sliding, .swiping, .showingOverview: false
+    case .sliding, .swiping, .showingOverview, .swipingOverview: false
     }
   }
 }
@@ -62,12 +66,37 @@ extension WindowManager {
     set { setInteraction(newValue.map(Interaction.dragging), wasRunning: drag != nil) }
   }
 
+  var overviewSwipe: OverviewSwipe? {
+    get {
+      if case .swipingOverview(let swipe) = interaction { swipe } else { nil }
+    }
+    set {
+      setInteraction(newValue.map(Interaction.swipingOverview), wasRunning: overviewSwipe != nil)
+    }
+  }
+
   var isShowingOverview: Bool {
     get {
       if case .showingOverview = interaction { true } else { false }
     }
     set {
-      setInteraction(newValue ? .showingOverview : nil, wasRunning: isShowingOverview)
+      setInteraction(newValue ? .showingOverview(nil) : nil, wasRunning: isShowingOverview)
+    }
+  }
+
+  /// Shown, or being swiped open or closed: what is done in it and `overview hide` count.
+  var isOverviewOnScreen: Bool {
+    isShowingOverview || overviewSwipe != nil
+  }
+
+  /// A sideways swipe in the overview, while it is shown.
+  var overviewRowSwipe: OverviewRowSwipe? {
+    get {
+      if case .showingOverview(let swipe) = interaction { swipe } else { nil }
+    }
+    set {
+      guard isShowingOverview else { return }
+      interaction = .showingOverview(newValue)
     }
   }
 
@@ -102,6 +131,7 @@ extension WindowManager {
       case .swiping: "swipe"
       case .dragging: "drag"
       case .showingOverview: "overview"
+      case .swipingOverview: "overview swipe"
       }
     log.info("\(kind) finished - \(cost.summary(naming: named))")
   }
@@ -117,10 +147,15 @@ extension WindowManager {
   }
 
   /// Ends whatever moves the windows besides tiling (a slide, a swipe or a drag), or closes the
-  /// overview, giving the keys it took back to the current workspace.
-  func endInteraction() {
+  /// overview, giving the keys it took back to the current workspace; `keepingOverview`, it stays
+  /// open.
+  func endInteraction(keepingOverview: Bool = false) {
     endSlideOrSwipe()
     endDrag()
-    if isShowingOverview { run(OverviewController(context: context).hide().effects) }
+    abandonOverviewSwipe()
+    abandonOverviewRowSwipe()
+    if isShowingOverview, !keepingOverview {
+      run(OverviewController(context: context).hide().effects)
+    }
   }
 }

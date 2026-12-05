@@ -27,4 +27,12 @@ extension CGRect {
       x: isPastRight ? maxX - current.width : current.minX,
       y: isPastBottom ? maxY - current.height : current.minY)
   }
+
+  /// The rect `share` of the way from this one to `other`, unrounded: 0 is this rect, 1 is `other`.
+  package func interpolated(to other: CGRect, by share: CGFloat) -> CGRect {
+    CGRect(
+      x: minX + (other.minX - minX) * share, y: minY + (other.minY - minY) * share,
+      width: width + (other.width - width) * share,
+      height: height + (other.height - height) * share)
+  }
 }

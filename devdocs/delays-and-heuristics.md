@@ -60,8 +60,16 @@ is open. The Dock and Notification Centre count as overlays when they cover a wh
 |---|---|---|
 | `swipe-distance`: travel for a whole workspace | 0.3 trackpad widths (configurable) | Feel |
 | Fingers must move before the direction locks | 0.015 widths | Separates sideways from vertical |
+| A swipe up or down locks only if it went at least this many times further up or down than sideways | 2 | A sideways swipe often starts with a little drift up; it stays sideways rather than starting the overview |
+| Past this, the way the fingers went most decides, even if not twice as far up or down | 0.045 trackpad sizes (three times the lock) | A steep swipe up would otherwise never lock and do nothing; a drift is decided sideways well before |
 | Release speed is read over the last | 50 ms | Reflects the flick, not the whole swipe |
 | Flick speed that finishes a swipe under halfway | 1 display width per second | Feel |
+| `overview-distance`: travel that opens or closes the overview the whole way | 0.25 trackpad heights (configurable) | Feel; the trackpad is shorter than it is wide, so less than `swipe-distance` |
+| The overview's swipe opens or closes on release past | Half of `overview-distance` | As the sideways swipe |
+| Flick speed that opens or closes the overview from anywhere | A whole `overview-distance` per second | The sideways swipe's flick |
+| Falling back after a short overview swipe takes at least | 0.6 of `animations.overview` | As the sideways swipe's return: settles visibly rather than snaps |
+| A sideways swipe in the overview moves the highlight one workspace per | `swipe-distance` | The sideways swipe's, so the same fingers go as far in the overview as outside it |
+| A swipe up shows the overview once the current workspaces' pictures are in | 60 to 100 ms after it locks, measured with two to four windows | Its first frame must be the display as it is. Where the fingers are then is its first frame and the rest of their way opens it the whole way (`OverviewLateStart`): catching up with them showed as a jump |
 | Going back takes at least | 60% of a slide | Settles visibly instead of snapping |
 | Smoothing filter | 2 Hz when slow, up to about 30 Hz at quick speed | Steady when slow, responsive when fast |
 

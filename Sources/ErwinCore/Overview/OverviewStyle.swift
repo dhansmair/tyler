@@ -7,8 +7,6 @@ package struct OverviewStyle: Equatable, Sendable {
   package var spread: Double
   /// The blur on the wallpaper behind the cards, in points; 0 leaves it sharp.
   package var blur: Double
-  /// How much darker the wallpaper behind the cards is, 0 to 1.
-  package var dim: Double
   /// How long opening and closing take.
   package var duration: Duration
   /// The space beside the row of cards, in points.
@@ -19,14 +17,13 @@ package struct OverviewStyle: Equatable, Sendable {
   package var heightShare: Double
 
   package init(
-    shrink: Double = 0.85, spread: Double = 1.1, blur: Double = 3, dim: Double = 0.06,
+    shrink: Double = 0.85, spread: Double = 1.1, blur: Double = 2,
     duration: Duration = .milliseconds(300), margin: Double = 56, spacing: Double = 36,
     heightShare: Double = 0.62
   ) {
     self.shrink = shrink
     self.spread = spread
     self.blur = blur
-    self.dim = dim
     self.duration = duration
     self.margin = margin
     self.spacing = spacing

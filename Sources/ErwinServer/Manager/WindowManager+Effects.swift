@@ -38,7 +38,7 @@ extension WindowManager {
         setbacks.actionFailure = selectTab(index, of: group)
       case .findMissedWindows:
         windowSystem.trackUntrackedWindows()
-      case .showLayoutNotice, .showOverview, .hideOverview:
+      case .showLayoutNotice, .showOverview, .hideOverview, .followOverview:
         setbacks.actionFailure = present(effect) ?? setbacks.actionFailure
       }
     }
@@ -55,6 +55,8 @@ extension WindowManager {
       return showOverview(scene)
     case .hideOverview(let number):
       hideOverview(into: number)
+    case .followOverview(let step):
+      return followOverview(step)
     case .endSlideOrSwipe, .forgetDrag, .reconcile, .place, .placeInPassing, .nudge, .carry,
       .carryFrame, .animate, .preview, .focus, .focusCurrentWorkspace, .close, .selectTab,
       .restoreOriginalFrames, .rememberOriginalFrames, .applyPointerSettings, .releaseCrossings,
@@ -79,7 +81,7 @@ extension WindowManager {
     case .restoreOriginalFrames(let windowIDs): restoreOriginalFrames(of: windowIDs)
     case .focus, .focusCurrentWorkspace, .endSlideOrSwipe, .forgetDrag, .releaseCrossings,
       .applyPointerSettings, .rememberOriginalFrames, .close, .findMissedWindows,
-      .showLayoutNotice, .showOverview, .hideOverview, .selectTab:
+      .showLayoutNotice, .showOverview, .hideOverview, .followOverview, .selectTab:
       0
     }
   }
@@ -98,7 +100,7 @@ extension WindowManager {
       .restoreOriginalFrames,
       .endSlideOrSwipe, .forgetDrag, .releaseCrossings, .applyPointerSettings,
       .rememberOriginalFrames, .close, .findMissedWindows, .showLayoutNotice, .showOverview,
-      .hideOverview, .selectTab:
+      .hideOverview, .followOverview, .selectTab:
       break
     }
   }
@@ -113,7 +115,7 @@ extension WindowManager {
     case .reconcile, .place, .placeInPassing, .nudge, .carry, .carryFrame, .animate, .preview,
       .restoreOriginalFrames,
       .focus, .focusCurrentWorkspace, .close, .findMissedWindows, .showLayoutNotice, .showOverview,
-      .hideOverview, .selectTab:
+      .hideOverview, .followOverview, .selectTab:
       break
     }
   }

@@ -133,10 +133,10 @@ flowchart BT
     foundation["Windows and displays (Windows/, Displays/, Geometry/): WindowID, WindowInfo, Placement, DisplayInfo, DisplayArrangement, geometry"]
     tiling["Tiling (Layouts/, Workspaces/): Workspace, WorkspaceRow, DisplayRows, WorkspaceSync, ScrollDirection, the command arguments (ListTarget, WorkspaceTarget and the like), the layouts"]
     placement["Placement (Placement/): Parking, TilingSnapshot, Reconciler"]
-    motion["Motion (Motion/): Track, Easing, Transition, SlidePlan, ScrollPlan, ViewScroll, ViewSnapshot"]
-    overview["Overview (Overview/): OverviewScene, OverviewLayout, OverviewStyle"]
+    motion["Motion (Motion/): Track, Easing, Transition, SlidePlan, ScrollPlan, ViewScroll, ViewSnapshot, OverviewMotion"]
+    overview["Overview (Overview/): OverviewScene, OverviewLayout, OverviewStyle, OverviewZoom, OverviewLateStart"]
     input["Input (Pointer/, the recognisers in Swipe/): SwipeRecognizer, OneEuroFilter, Snap, ModifierGesture, PointerCheck"]
-    sessions["Sessions (Swipe/, Drag/): SwipeSession, DragSession"]
+    sessions["Sessions (Swipe/, Drag/): SwipeSession, OverviewSwipe, OverviewRowSwipe, DragSession"]
     edges["Persistence (Lifecycle/), Diagnostics (Diagnostics/)"]
   end
   config["ErwinConfig: TOML, Config, ConfigSource"]
@@ -169,8 +169,12 @@ The arrows point from a context to what it depends on, and never back:
 - **Placement** turns the tiling model into frames on displays. **Motion** turns two placements
   into tracks over time. **Input** turns touches and clicks into travel and gestures.
   **Sessions** combine input and motion into a swipe's or a drag's decisions. **Overview** lays
-  out the overview's cards and the windows in them, from the tiling model and its placements; it
-  stands beside Motion and knows nothing of it.
+  out the overview's cards and the windows in them, from the tiling model and its placements, and
+  how a row looks at each step of the zoom between the display and the overview (`OverviewZoom`);
+  it stands beside Motion and knows nothing of it. The overview's swipes are sessions:
+  `OverviewSwipe` turns a swipe up or down into the zoom's progress and how it settles (an
+  `OverviewMotion`), `OverviewRowSwipe` a sideways one into where the current workspace's
+  highlight is along a row; neither knows the scene.
 - **Config**, **Protocol**, **Persistence** and **Diagnostics** sit at the edge and map the
   domain to and from a file, bytes, a menu bar snapshot, a state file or a report.
 

@@ -30,6 +30,7 @@ struct ConfigDocumentTests {
     fingers = 4
     swipe-distance = 0.55
     overview = true
+    overview-distance = 0.4
 
     [indicators.text]
     enabled = false
@@ -58,7 +59,6 @@ struct ConfigDocumentTests {
     shrink = 0.7
     spread = 1.3
     blur = 12
-    dim = 0.25
 
     [workspaces]
     count = 6

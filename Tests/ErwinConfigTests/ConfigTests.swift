@@ -133,11 +133,12 @@ struct ConfigTests {
     ),
     (
       "gestures = 3",
-      "gestures must be a table: write [gestures] and put swipe, fingers, swipe-distance and overview below it"
+      "gestures must be a table: write [gestures] and put swipe, fingers, swipe-distance, overview "
+        + "and overview-distance below it"
     ),
     (
       "[gestures]\nswype = true",
-      "unknown setting 'gestures.swype' (use swipe, fingers, swipe-distance or overview)"
+      "unknown setting 'gestures.swype' (use swipe, fingers, swipe-distance, overview or overview-distance)"
     ),
     ("[gestures]\nswipe = 1", "gestures.swipe must be true or false"),
     ("[gestures]\nfingers = 2", "gestures.fingers must be 3 or 4"),
@@ -149,6 +150,10 @@ struct ConfigTests {
     (
       "[gestures]\nswipe-distance = \"0.3\"",
       "gestures.swipe-distance must be a number of trackpad widths, 0.1 to 1.0"
+    ),
+    (
+      "[gestures]\noverview-distance = 1.5",
+      "gestures.overview-distance must be a number of trackpad heights, 0.1 to 1.0"
     ),
     ("workspaces = 4", "workspaces must be a table: write [workspaces] and put count below it"),
     ("[workspaces]\nnumber = 4", "unknown setting 'workspaces.number' (use count)"),

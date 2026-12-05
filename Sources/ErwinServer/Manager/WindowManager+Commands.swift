@@ -5,9 +5,10 @@ extension WindowManager {
   /// Every command that changes windows starts here: it ends any slide in progress (jumping to
   /// its final state) and forgets any mouse drag, then checks that tiling can run. Windows still
   /// on their way to another display are let go: a move the app refused is never reported, and
-  /// the window then belongs where it is.
-  func beginCommand() -> Response? {
-    endInteraction()
+  /// the window then belongs where it is. `keepingOverview`, a command the overview shows (a
+  /// workspace switch) leaves it open.
+  func beginCommand(keepingOverview: Bool = false) -> Response? {
+    endInteraction(keepingOverview: keepingOverview)
     parkedFocus.cancel()
     mover.letGoOfCrossings()
     guard state == .running else { return .error(Self.permissionMessage) }
@@ -130,6 +131,7 @@ extension WindowManager {
   }
 
   package func switchWorkspace(_ target: WorkspaceTarget) -> Response {
+    if isShowingOverview { return switchWorkspaceInOverview(target) }
     if let failure = beginCommand() { return failure }
     return respond { () throws(Refusal) in
       try workspaceController.switchWorkspace(target, model: &model)

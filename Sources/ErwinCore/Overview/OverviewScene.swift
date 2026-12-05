@@ -26,6 +26,18 @@ package struct OverviewScene: Equatable, Sendable {
   package struct Row: Equatable, Sendable {
     package let display: DisplayInfo
     package let cards: [Card]
+
+    /// What the current workspace's highlight goes around: the card at `position` along the
+    /// row, in cards, or a frame between the two it is between (1.5 is halfway between the
+    /// second and the third); without a position, the current card. Nil for a row of no cards.
+    package func highlightFrame(at position: Double?) -> CGRect? {
+      guard !cards.isEmpty else { return nil }
+      let position = position ?? Double(cards.firstIndex(where: \.isCurrent) ?? 0)
+      let first = Int(position.rounded(.down)).clamped(to: 0...max(0, cards.count - 2))
+      let second = min(first + 1, cards.count - 1)
+      return cards[first].frame.interpolated(
+        to: cards[second].frame, by: CGFloat(position - Double(first)))
+    }
   }
 
   package let rows: [Row]
